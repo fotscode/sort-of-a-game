@@ -28,6 +28,14 @@ jobs:
       - run: npm ci
       - run: npm run build
 
+      # Fails if the published HTML still points at dev entry (wrong Pages source or broken build).
+      - name: Verify production index
+        run: |
+          if grep -q 'src/main.tsx' dist/index.html; then
+            echo 'dist/index.html still references src/main.tsx — use GitHub Actions as Pages source, not "Deploy from a branch".'
+            exit 1
+          fi
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
